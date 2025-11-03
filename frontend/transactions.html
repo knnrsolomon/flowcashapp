@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FlowcashApp — All Transactions</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .sidebar { overflow-y: auto; max-height: 100vh; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f4ff; color: #5b21b6; font-weight: 600; }
+    tr:hover { background: #faf5ff; }
+    button.action-btn { border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-right: 5px; transition: all 0.2s ease-in-out; }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-approve:hover { background: #15803d; }
+    .btn-delete { background: #dc2626; color: #fff; }
+    .btn-delete:hover { background: #b91c1c; }
+    .status-badge { padding: 4px 8px; border-radius: 8px; font-size: 13px; text-transform: capitalize; }
+    .status-pending { background: #fbbf24; color: #fff; }
+    .status-approved { background: #10b981; color: #fff; }
+    #statusMsg { margin-top: 10px; color: #6b21a8; font-weight: 500; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">FlowcashApp</div>
+    <div class="menu">
+      <a href="index.html">🏠 Dashboard</a>
+      <a href="customers.html">👥 Customers</a>
+      <a href="add-customer.html">➕ Add Customer</a>
+      <a href="deposits.html">💰 Deposits</a>
+      <a href="withdrawals.html">💸 Withdrawals</a>
+      <a href="transactions.html" class="active">💳 All Transactions</a>
+      <a href="loans.html">📄 Loans</a>
+      <a href="reports.html">📊 Reports</a>
+      <a href="staff.html">🧑‍💼 Staff / Users</a>
+      <a href="settings.html">⚙️ Settings</a>
+      <a href="#" id="logoutLink">⎋ Logout</a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar"><strong>💳 All Transactions</strong></div>
+    <div class="page-wrapper">
+      <div class="page-content">
+        <div class="table-card">
+          <h3>Recent Transactions</h3>
+          <div id="statusMsg">⏳ Loading transactions...</div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Amount (GHS)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody">
+              <tr><td colspan="7" style="text-align:center;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="site-footer">FlowcashApp &copy; 2014–2025</footer>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script type="module">
+    import { apiGet, apiPut, apiDelete } from './api.js'; // ✅ use apiPut instead of apiPost
+    const tbody = document.getElementById('txTableBody');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // ✅ Load all transactions dynamically
+    async function loadTransactions() {
+      try {
+        statusMsg.textContent = '⏳ Loading transactions...';
+        const res = await apiGet('/transactions');
+        if (!res.success) throw new Error(res.error || 'Failed to load transactions.');
+        const txs = res.transactions || [];
+
+        if (txs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#999;">No transactions found.</td></tr>`;
+          statusMsg.textContent = '✅ No transactions yet.';
+          return;
+        }
+
+        tbody.innerHTML = txs.map((tx, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${new Date(tx.date || tx.createdAt).toLocaleString()}</td>
+            <td>${tx.customerId?.name || tx.name || 'Unknown'}</td>
+            <td style="color:${tx.type === 'deposit' ? '#059669' : '#dc2626'};font-weight:600;">${tx.type}</td>
+            <td>${Number(tx.amount).toFixed(2)}</td>
+            <td><span class="status-badge status-${tx.status}">${tx.status}</span></td>
+            <td>
+              ${
+                tx.status === 'pending'
+                  ? `<button class="action-btn btn-approve" data-id="${tx._id}">✅ Approve</button>
+                     <button class="action-btn btn-delete" data-id="${tx._id}">🗑️ Delete</button>`
+                  : `<button class="action-btn btn-delete" data-id="${tx._id}">🗑️ Delete</button>`
+              }
+            </td>
+          </tr>
+        `).join('');
+
+        statusMsg.textContent = `✅ Loaded ${txs.length} transactions.`;
+      } catch (err) {
+        console.error('Transaction load error:', err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#f00;">Error loading transactions.</td></tr>`;
+        statusMsg.textContent = '❌ Failed to load transactions.';
+      }
+    }
+
+    // ✅ Handle Approve/Delete actions
+    document.addEventListener('click', async (e) => {
+      const target = e.target;
+
+      // Approve Transaction
+      if (target.classList.contains('btn-approve')) {
+        const id = target.dataset.id;
+        if (!confirm('Approve this transaction?')) return;
+        const res = await apiPut(`/transactions/${id}/approve`); // ✅ use PUT request
+        alert(res.success ? '✅ Transaction approved.' : `❌ ${res.error}`);
+        loadTransactions();
+      }
+
+      // Delete Transaction
+      if (target.classList.contains('btn-delete')) {
+        const id = target.dataset.id;
+        if (!confirm('Delete this transaction?')) return;
+        const res = await apiDelete(`/transactions/${id}`);
+        alert(res.success ? '🗑️ Transaction deleted.' : `❌ ${res.error}`);
+        loadTransactions();
+      }
+    });
+
+    // 🚪 Logout
+    document.getElementById('logoutLink').addEventListener('click', e => {
+      e.preventDefault();
+      localStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+    // 🚀 Initialize
+    loadTransactions();
+  </script>
+</body>
+</html>

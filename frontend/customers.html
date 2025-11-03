@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FlowcashApp — Customers</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .sidebar { overflow-y: auto; max-height: 100vh; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f4ff; color: #5b21b6; font-weight: 600; }
+    tr:hover { background: #faf5ff; }
+    button.action-btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-right: 4px;
+    }
+    .btn-edit { background: #8b5cf6; color: white; }
+    .btn-delete { background: #ef4444; color: white; }
+    #statusMessage { margin-top: 10px; color: #6b21a8; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="brand">FlowcashApp</div>
+    <div class="menu">
+      <a href="index.html">🏠 Dashboard</a>
+      <a href="customers.html" class="active">👥 Customers</a>
+      <a href="add-customer.html">➕ Add Customer</a>
+      <a href="deposits.html">💰 Deposits</a>
+      <a href="withdrawals.html">💸 Withdrawals</a>
+      <a href="transactions.html">💳 All Transactions</a>
+      <a href="loans.html">📄 Loans</a>
+      <a href="reports.html">📊 Reports</a>
+      <a href="staff.html">🧑‍💼 Staff / Users</a>
+      <a href="settings.html">⚙️ Settings</a>
+      <a href="#" id="logoutLink" style="margin-top:12px">⎋ Logout</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><strong>Customers</strong></div>
+    <div class="page-wrapper">
+      <div class="page-content">
+        <div class="table-card">
+          <h3>All Registered Customers</h3>
+          <div id="statusMessage">⏳ Loading customers...</div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Balance (GHS)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customersTable">
+              <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="site-footer">FlowcashApp &copy; 2014–2025</footer>
+    </div>
+  </div>
+
+  <script type="module">
+    import { apiGet, apiDelete } from './api.js';
+    const tableBody = document.getElementById('customersTable');
+    const statusMsg = document.getElementById('statusMessage');
+
+    // 🚪 Logout
+    document.getElementById('logoutLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.clear();
+      alert('You have been logged out.');
+      window.location.href = 'login.html';
+    });
+
+    // 🧭 Load customers
+    async function loadCustomers() {
+      const res = await apiGet('/customers');
+      if (!res.success) {
+        statusMsg.textContent = '❌ Failed to load customers.';
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Error loading data</td></tr>`;
+        return;
+      }
+
+      const customers = res.customers || [];
+      if (customers.length === 0) {
+        statusMsg.textContent = '✅ No customers yet — add one.';
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No customers found.</td></tr>`;
+        return;
+      }
+
+      statusMsg.textContent = `✅ Loaded ${customers.length} customers.`;
+      tableBody.innerHTML = customers.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${c.name || '-'}</td>
+          <td>${c.email || '-'}</td>
+          <td>${c.phone || '-'}</td>
+          <td>${(c.balance || 0).toFixed(2)}</td>
+          <td>
+            <button class="action-btn btn-edit" onclick="window.location='add-customer.html?id=${c._id}'">✏️ Edit</button>
+            <button class="action-btn btn-delete" onclick="deleteCustomer('${c._id}')">🗑️ Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // 🗑️ Delete Customer
+    window.deleteCustomer = async (id) => {
+      if (!confirm('Are you sure you want to delete this customer?')) return;
+      const res = await apiDelete(`/customers/${id}`);
+      if (res.success) {
+        alert('✅ Customer deleted.');
+        loadCustomers();
+      } else {
+        alert('❌ ' + res.error);
+      }
+    };
+
+    loadCustomers();
+  </script>
+</body>
+</html>

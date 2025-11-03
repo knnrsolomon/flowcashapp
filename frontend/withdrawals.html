@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FlowcashApp — Withdrawals</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .sidebar { overflow-y: auto; max-height: 100vh; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 4px; font-weight: 600; color: #5b21b6; }
+    select, input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
+    button.primary {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    #statusMsg { margin-top: 10px; font-weight: 500; color: #4b0082; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">FlowcashApp</div>
+    <div class="menu">
+      <a href="index.html">🏠 Dashboard</a>
+      <a href="customers.html">👥 Customers</a>
+      <a href="add-customer.html">➕ Add Customer</a>
+      <a href="deposits.html">💰 Deposits</a>
+      <a href="withdrawals.html" class="active">💸 Withdrawals</a>
+      <a href="transactions.html">💳 All Transactions</a>
+      <a href="loans.html">📄 Loans</a>
+      <a href="reports.html">📊 Reports</a>
+      <a href="staff.html">🧑‍💼 Staff / Users</a>
+      <a href="settings.html">⚙️ Settings</a>
+      <a href="#" id="logoutLink">⎋ Logout</a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar"><strong>💸 Record Withdrawal</strong></div>
+    <div class="page-wrapper">
+      <div class="page-content">
+        <div class="table-card">
+          <form id="withdrawForm">
+            <div class="form-group">
+              <label>Select Customer</label>
+              <select id="customerSelect" required>
+                <option value="">-- Loading customers... --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (GHS)</label>
+              <input id="amount" type="number" step="0.01" required>
+            </div>
+            <button class="primary" type="submit">💾 Record Withdrawal</button>
+          </form>
+          <div id="statusMsg"></div>
+        </div>
+      </div>
+      <footer class="site-footer">FlowcashApp &copy; 2014–2025</footer>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script type="module">
+    import { apiGet, apiPost } from './api.js';
+    const API_BASE = 'http://127.0.0.1:5000';
+    const msg = document.getElementById('statusMsg');
+
+    async function loadCustomers() {
+      try {
+        const res = await apiGet('/customers');
+        const select = document.getElementById('customerSelect');
+        if (res.success) {
+          select.innerHTML = res.customers.map(c => `<option value="${c._id}">${c.name}</option>`).join('');
+        } else {
+          select.innerHTML = `<option value="">❌ Failed to load customers</option>`;
+        }
+      } catch (err) {
+        msg.textContent = '❌ Error loading customers.';
+      }
+    }
+
+    document.getElementById('withdrawForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.textContent = '⏳ Recording withdrawal...';
+
+      const data = {
+        customerId: document.getElementById('customerSelect').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        type: 'withdrawal'
+      };
+
+      const res = await apiPost('/transactions', data);
+      msg.textContent = res.success ? '✅ Withdrawal recorded successfully!' : `❌ Error: ${res.error}`;
+      if (res.success) setTimeout(() => location.reload(), 1500);
+    });
+
+    document.getElementById('logoutLink').addEventListener('click', e => {
+      e.preventDefault();
+      localStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+    loadCustomers();
+  </script>
+</body>
+</html>

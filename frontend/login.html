@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FlowcashApp — Login</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6a5acd, #8a2be2);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .login-container {
+      background: #fff;
+      color: #333;
+      width: 350px;
+      padding: 32px 28px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+
+    .login-container h1 {
+      margin-bottom: 20px;
+      color: #4b3b75;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .login-container button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background-color: #6a5acd;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .login-container button:hover {
+      background-color: #583dbf;
+    }
+
+    .footer {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>FlowcashApp Login</h1>
+    <p style="font-size:14px;color:#666;margin-bottom:18px;">Sign in to your dashboard</p>
+
+    <input type="email" id="email" placeholder="Email address" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button id="loginBtn">Login</button>
+
+    <div class="footer">FlowcashApp &copy; 2014–2025</div>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('loginBtn');
+    loginBtn.addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!email || !password) {
+        alert('Please enter both email and password.');
+        return;
+      }
+
+      // For now, mock login validation (you can link to backend later)
+      if (email === 'admin@flowcashapp' && password === 'admin@flowcashapp') {
+        localStorage.setItem('authToken', 'mock-token-123');
+        localStorage.setItem('user', JSON.stringify({ email }));
+        alert('✅ Login successful!');
+        window.location.href = 'index.html';
+      } else {
+        alert('❌ Invalid credentials. Try admin@flowcashapp.local / 123456');
+      }
+    });
+  </script>
+</body>
+</html>

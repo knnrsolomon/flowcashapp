@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FlowcashApp — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f8ff;
+      color: #222;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: #1f1b2e;
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #4b3b75 #1f1b2e;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: #4b3b75;
+      border-radius: 4px;
+    }
+
+    .brand {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+      letter-spacing: 0.5px;
+      color: #c9a9ff;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 12px 20px;
+    }
+
+    .menu a {
+      color: #ddd;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+      display: block;
+    }
+
+    .menu a.active,
+    .menu a:hover {
+      background: #3d2e6a;
+      color: #fff;
+    }
+
+    /* Main Section */
+    .main {
+      margin-left: 230px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      background: #3d2e6a;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+    }
+
+    .page-wrapper {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-card h4 {
+      color: #555;
+      font-size: 14px;
+      margin: 0 0 6px;
+    }
+
+    .stat-card div {
+      font-size: 20px;
+      font-weight: bold;
+      color: #3d2e6a;
+    }
+
+    .welcome-wrapper {
+      margin-top: 24px;
+    }
+
+    .welcome-card {
+      background: linear-gradient(to right, #6a5acd, #8a2be2);
+      color: white;
+      padding: 24px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .welcome-icon {
+      font-size: 36px;
+    }
+
+    .summary-row {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-card {
+      flex: 1;
+      min-width: 200px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 13px;
+      color: #999;
+      border-top: 1px solid #eee;
+      margin-top: 30px;
+    }
+
+    #loadingMessage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      color: #6a5acd;
+      background: #f3e8ff;
+      padding: 12px 24px;
+      border-radius: 12px;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">FlowcashApp</div>
+    <div class="menu">
+      <a href="index.html" class="active">🏠 Dashboard</a>
+      <a href="customers.html">👥 Customers</a>
+      <a href="add-customer.html">➕ Add Customer</a>
+      <a href="deposits.html">💰 Deposits</a>
+      <a href="withdrawals.html">💸 Withdrawals</a>
+      <a href="transactions.html">💳 All Transactions</a>
+      <a href="loans.html">📄 Loans</a>
+      <a href="reports.html">📊 Reports</a>
+      <a href="staff.html">🧑‍💼 Staff / Users</a>
+      <a href="settings.html">⚙️ Settings</a>
+      <a href="#" id="logoutLink" style="margin-top:12px">⎋ Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div style="font-size:18px;font-weight:700;">
+          Welcome back Admin — <span id="welcomeName">Mr. Akonnor</span>
+        </div>
+        <div style="font-size:13px;color:#d9c8f9;">
+          FlowcashApp Dashboard Overview
+        </div>
+      </div>
+      <div id="userEmail">admin@flowcashapp.local</div>
+    </div>
+
+    <div class="page-wrapper">
+      <div class="page-content">
+        <!-- Stats Cards -->
+        <div class="cards" id="overviewCards">
+          <div class="card stat-card"><h4>Total Customers</h4><div id="totalCustomers">0</div></div>
+          <div class="card stat-card"><h4>Total Balance (GHS)</h4><div id="totalBalance">0.00</div></div>
+          <div class="card stat-card"><h4>Total Deposits</h4><div id="totalDeposits">GHS 0.00</div></div>
+          <div class="card stat-card"><h4>Total Withdrawals</h4><div id="totalWithdrawals">GHS 0.00</div></div>
+        </div>
+
+        <!-- Welcome Card -->
+        <div class="welcome-wrapper">
+          <div class="welcome-card">
+            <div class="welcome-icon">👋</div>
+            <div class="welcome-text">
+              <div class="welcome-title">Welcome to FlowcashApp Dashboard</div>
+              <div class="welcome-sub">Your financial control center — overview, transactions and customers at a glance.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loan Summary -->
+        <div class="summary-row">
+          <div class="table-card">
+            <div style="font-size:13px;color:#aaa;">Total Loans Disbursed</div>
+            <div id="totalLoans" style="font-size:20px;font-weight:700;">GHS 0.00</div>
+          </div>
+          <div class="table-card">
+            <div style="font-size:13px;color:#aaa;">Total Loans Repaid</div>
+            <div id="totalRepaid" style="font-size:20px;font-weight:700;">GHS 0.00</div>
+          </div>
+          <div class="table-card">
+            <div style="font-size:13px;color:#aaa;">Outstanding Balance</div>
+            <div id="outstandingLoans" style="font-size:20px;font-weight:700;">GHS 0.00</div>
+          </div>
+        </div>
+      </div>
+      <footer class="site-footer">FlowcashApp &copy; 2014–2025</footer>
+    </div>
+  </div>
+
+  <div id="loadingMessage">⏳ Loading dashboard data...</div>
+
+  <!-- Dashboard + Logout Script -->
+  <script>
+    (async function () {
+      try {
+        const loader = document.getElementById("loadingMessage");
+        loader.style.display = "block";
+
+        const API_BASE = "http://127.0.0.1:5000";
+        const res = await fetch(`${API_BASE}/api/summary`);
+        const json = await res.json();
+        console.log("✅ Summary response:", json);
+
+        loader.style.display = "none";
+        if (!json.success) return;
+
+        const s = json.summary;
+        document.getElementById("totalCustomers").innerText = s.totalCustomers;
+        document.getElementById("totalBalance").innerText = s.totalBalance.toFixed(2);
+        document.getElementById("totalDeposits").innerText = `GHS ${s.totalDeposits.toFixed(2)}`;
+        document.getElementById("totalWithdrawals").innerText = `GHS ${s.totalWithdrawals.toFixed(2)}`;
+        document.getElementById("totalLoans").innerText = `GHS ${s.totalLoans.toFixed(2)}`;
+        document.getElementById("totalRepaid").innerText = `GHS ${s.totalRepaid.toFixed(2)}`;
+        document.getElementById("outstandingLoans").innerText = `GHS ${s.outstandingLoans.toFixed(2)}`;
+      } catch (err) {
+        console.warn("Dashboard fetch issue:", err.message);
+        document.getElementById("loadingMessage").style.display = "none";
+      }
+    })();
+
+    // Logout functionality
+    (function () {
+      const logoutLink = document.getElementById('logoutLink');
+      if (!logoutLink) return;
+
+      logoutLink.addEventListener('click', async function (e) {
+        e.preventDefault();
+        logoutLink.textContent = 'Logging out…';
+        logoutLink.style.pointerEvents = 'none';
+        logoutLink.style.opacity = '0.7';
+
+        try {
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('user');
+          sessionStorage.clear();
+          window.location.href = 'login.html';
+        } catch (err) {
+          console.error('Logout error:', err);
+          window.location.href = 'index.html';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
